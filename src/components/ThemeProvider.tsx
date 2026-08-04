@@ -12,32 +12,21 @@ import {
 const STORAGE_KEY = "concert-cost-tracker-theme";
 const DEFAULT_THEME = "synthwave";
 
-export const THEMES = [
-  "synthwave",
-  "dark",
-  "light",
-  "cupcake",
-  "lemonade",
-  "corporate",
-  "retro",
-  "cyberpunk",
-  "valentine",
-  "aqua",
-  "luxury",
-  "night",
-  "coffee",
-  "winter",
-  "forest",
-  "halloween",
-  "business",
-  "acid",
-  "fantasy",
-  "dracula",
-  "emerald",
-  "dim",
-  "nord",
-  "sunset",
+/** Curated concert-friendly themes with readable labels */
+export const THEME_OPTIONS = [
+  { id: "synthwave", label: "Synthwave" },
+  { id: "cyberpunk", label: "Cyberpunk" },
+  { id: "night", label: "Night" },
+  { id: "dark", label: "Dark" },
+  { id: "light", label: "Light" },
+  { id: "cupcake", label: "Cupcake" },
+  { id: "lemonade", label: "Lemonade" },
+  { id: "emerald", label: "Emerald" },
+  { id: "nord", label: "Nord" },
+  { id: "sunset", label: "Sunset" },
 ] as const;
+
+export const THEMES = THEME_OPTIONS.map((t) => t.id);
 
 type ThemeContextValue = {
   theme: string;

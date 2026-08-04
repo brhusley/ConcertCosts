@@ -1,6 +1,7 @@
-import { Outfit } from "next/font/google";
 import type { Metadata } from "next";
+import { Outfit } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AppToaster } from "@/components/AppToaster";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -21,7 +22,10 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="synthwave" suppressHydrationWarning>
       <body className={`${outfit.variable} min-h-screen antialiased`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <AppToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -3,15 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Music2 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { toast } from "sonner";
 import { ThemeSelector } from "@/components/ThemeSelector";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +21,6 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setMessage(null);
 
     const supabase = createClient();
 
@@ -29,13 +30,14 @@ export default function LoginPage() {
         password,
       });
       if (signUpError) {
-        setError(signUpError.message);
+        setError(signUpError.message || "Something went wrong. Try again.");
         setLoading(false);
         return;
       }
-      setMessage(
-        "Account created! If email confirmation is on, check your inbox. Otherwise you can log in now.",
-      );
+      toast.success("Account created!", {
+        description:
+          "If email confirmation is on, check your inbox. Otherwise you can log in now.",
+      });
       setMode("login");
       setLoading(false);
       return;
@@ -47,11 +49,12 @@ export default function LoginPage() {
     });
 
     if (signInError) {
-      setError(signInError.message);
+      setError(signInError.message || "Something went wrong. Try again.");
       setLoading(false);
       return;
     }
 
+    toast.success("Welcome back!");
     router.push("/dashboard");
     router.refresh();
   }
@@ -76,7 +79,12 @@ export default function LoginPage() {
 
         <div className="flex flex-1 items-center justify-center px-4 pb-12">
           <div className="w-full max-w-md">
-            <div className="text-center mb-8">
+            <motion.div
+              className="text-center mb-8"
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="inline-flex items-center justify-center rounded-full bg-base-100/80 p-4 mb-4 shadow-lg">
                 <Music2 className="size-10 text-primary" />
               </div>
@@ -87,9 +95,18 @@ export default function LoginPage() {
                 Remember every show — what you spent, how far you went, and how
                 much fun you had.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="card bg-base-100/95 shadow-2xl backdrop-blur">
+            <motion.div
+              className="card bg-base-100/95 shadow-2xl backdrop-blur border border-base-300/30"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.45,
+                delay: reduce ? 0 : 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
               <div className="card-body gap-5">
                 <div role="tablist" className="tabs tabs-box grid grid-cols-2">
                   <button
@@ -99,7 +116,6 @@ export default function LoginPage() {
                     onClick={() => {
                       setMode("login");
                       setError(null);
-                      setMessage(null);
                     }}
                   >
                     Log in
@@ -111,7 +127,6 @@ export default function LoginPage() {
                     onClick={() => {
                       setMode("signup");
                       setError(null);
-                      setMessage(null);
                     }}
                   >
                     Sign up
@@ -119,8 +134,12 @@ export default function LoginPage() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-[6.5rem_1fr] items-center gap-3">
-                    <label htmlFor="email" className="text-sm font-medium text-right">
+                  {/* Phone: stacked labels; laptop: aligned side labels */}
+                  <div className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[6.5rem_1fr] sm:items-center sm:gap-3">
+                    <label
+                      htmlFor="email"
+                      className="text-sm font-medium sm:text-right"
+                    >
                       Email
                     </label>
                     <input
@@ -135,10 +154,10 @@ export default function LoginPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-[6.5rem_1fr] items-center gap-3">
+                  <div className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[6.5rem_1fr] sm:items-center sm:gap-3">
                     <label
                       htmlFor="password"
-                      className="text-sm font-medium text-right"
+                      className="text-sm font-medium sm:text-right"
                     >
                       Password
                     </label>
@@ -162,17 +181,15 @@ export default function LoginPage() {
                       <span>{error}</span>
                     </div>
                   )}
-                  {message && (
-                    <div role="alert" className="alert alert-success text-sm">
-                      <span>{message}</span>
-                    </div>
-                  )}
 
                   <button
                     type="submit"
                     className="btn btn-primary w-full"
                     disabled={loading}
                   >
+                    {loading && (
+                      <span className="loading loading-spinner loading-sm" />
+                    )}
                     {loading
                       ? "Please wait…"
                       : mode === "login"
@@ -185,7 +202,7 @@ export default function LoginPage() {
                   Your concerts stay private — only you can see them.
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

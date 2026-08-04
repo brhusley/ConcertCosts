@@ -1,6 +1,6 @@
 "use client";
 
-import { THEMES, useTheme } from "@/components/ThemeProvider";
+import { THEME_OPTIONS, useTheme } from "@/components/ThemeProvider";
 import { Palette } from "lucide-react";
 
 export function ThemeSelector({ className = "" }: { className?: string }) {
@@ -16,9 +16,9 @@ export function ThemeSelector({ className = "" }: { className?: string }) {
         onChange={(e) => setTheme(e.target.value)}
         aria-label="Choose app theme"
       >
-        {THEMES.map((t) => (
-          <option key={t} value={t}>
-            {t}
+        {THEME_OPTIONS.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.label}
           </option>
         ))}
       </select>

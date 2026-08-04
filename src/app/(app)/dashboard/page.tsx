@@ -12,7 +12,7 @@ export default async function DashboardPage() {
   if (error) {
     return (
       <div role="alert" className="alert alert-error">
-        <span>Could not load concerts: {error.message}</span>
+        <span>Could not load concerts. Something went wrong. Try again.</span>
       </div>
     );
   }

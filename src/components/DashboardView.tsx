@@ -1,3 +1,5 @@
+"use client";
+
 import {
   formatMoney,
   formatNumber,
@@ -8,7 +10,9 @@ import {
 } from "@/lib/concerts";
 import { StatCard } from "@/components/StatCard";
 import { DashboardCharts } from "@/components/DashboardCharts";
+import { MemoryDiary } from "@/components/MemoryDiary";
 import { EmptyState } from "@/components/EmptyState";
+import { PageEnter, StaggerChildren } from "@/components/motion";
 import {
   DollarSign,
   Hash,
@@ -23,10 +27,10 @@ import {
 export function DashboardView({ concerts }: { concerts: Concert[] }) {
   if (concerts.length === 0) {
     return (
-      <div className="space-y-4">
+      <PageEnter className="page-section">
         <Header />
         <EmptyState />
-      </div>
+      </PageEnter>
     );
   }
 
@@ -46,7 +50,10 @@ export function DashboardView({ concerts }: { concerts: Concert[] }) {
 
   const withFunValue = concerts
     .map((c) => ({ concert: c, funPer100: getFunPointsPer100(c) }))
-    .filter((row): row is { concert: Concert; funPer100: number } => row.funPer100 !== null);
+    .filter(
+      (row): row is { concert: Concert; funPer100: number } =>
+        row.funPer100 !== null,
+    );
 
   const bestValue =
     withFunValue.length > 0
@@ -64,36 +71,34 @@ export function DashboardView({ concerts }: { concerts: Concert[] }) {
   );
 
   return (
-    <div className="space-y-6">
+    <PageEnter className="page-section">
       <Header />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           label="Total concerts"
           value={String(concerts.length)}
-          icon={<Hash className="size-4 text-primary" />}
+          icon={<Hash className="size-4" />}
         />
         <StatCard
           label="Total amount spent"
           value={formatMoney(totalSpent)}
-          icon={<DollarSign className="size-4 text-primary" />}
+          icon={<DollarSign className="size-4" />}
         />
         <StatCard
           label="Average cost per concert"
           value={formatMoney(avgCost)}
-          icon={<TrendingUp className="size-4 text-primary" />}
+          icon={<TrendingUp className="size-4" />}
         />
         <StatCard
           label="Average fun rating"
           value={`${formatNumber(avgFun, 1)} / 10`}
-          icon={<Star className="size-4 text-primary" />}
+          icon={<Star className="size-4" />}
         />
         <StatCard
           label="Average cost per hour"
-          value={
-            avgCostPerHour === null ? "—" : formatMoney(avgCostPerHour)
-          }
-          icon={<Timer className="size-4 text-primary" />}
+          value={avgCostPerHour === null ? "—" : formatMoney(avgCostPerHour)}
+          icon={<Timer className="size-4" />}
         />
         <StatCard
           label="Best value concert"
@@ -103,32 +108,37 @@ export function DashboardView({ concerts }: { concerts: Concert[] }) {
               ? `${formatNumber(bestValue.funPer100, 2)} Fun Points per $100`
               : undefined
           }
-          icon={<Trophy className="size-4 text-primary" />}
+          icon={<Trophy className="size-4" />}
         />
         <StatCard
           label="Most expensive concert"
           value={mostExpensive.concert.concert_name}
           hint={formatMoney(mostExpensive.total)}
-          icon={<Flame className="size-4 text-primary" />}
+          icon={<Flame className="size-4" />}
         />
         <StatCard
           label="Highest fun rating"
           value={highestFun.concert_name}
           hint={`${highestFun.fun_rating} / 10`}
-          icon={<Sparkles className="size-4 text-primary" />}
+          icon={<Sparkles className="size-4" />}
         />
-      </div>
+      </StaggerChildren>
 
-      <DashboardCharts concerts={concerts} />
-    </div>
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_22rem] gap-6 items-start">
+        <DashboardCharts concerts={concerts} />
+        <div className="xl:sticky xl:top-24">
+          <MemoryDiary concerts={concerts} />
+        </div>
+      </div>
+    </PageEnter>
   );
 }
 
 function Header() {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p className="text-sm opacity-70">
+      <h1 className="page-title">Dashboard</h1>
+      <p className="page-subtitle">
         A quick look at your concerts, spending, and fun-for-the-money.
       </p>
     </div>
