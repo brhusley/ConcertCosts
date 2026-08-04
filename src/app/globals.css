@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: synthwave --default, dark, light, cupcake, lemonade, corporate, retro, cyberpunk, valentine, aqua, luxury, night, coffee, winter, forest, halloween, business, acid, fantasy, wireframe, black, dracula, cmyk, autumn, emerald, dim, nord, sunset;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
